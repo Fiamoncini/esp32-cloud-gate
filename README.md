@@ -77,7 +77,7 @@ This controls physical access to a house, so the public version was hardened:
 - Shared login links carry the token in the **URL fragment** (`#t=`), which browsers never send to the server
 - **TLS certificate pinning** on the board via `CLOUD_ROOT_CA` (optional; the build warns when it is missing)
 - The board's local web page is **off by default** and protected with HTTP Basic auth when enabled
-- **Firmware images are validated** (ESP32 image magic byte plus an embedded version marker) and checked by MD5 on the board
+- **Firmware images are validated** (ESP32 image magic byte plus an embedded version marker) and checked by MD5 on the board (integrity against corrupted downloads, not authenticity: see Known limits)
 
 Known limits: a token is a shared secret per person (no accounts, no 2FA), and OTA images are not cryptographically signed. Both are on the roadmap.
 
@@ -128,7 +128,7 @@ Then open `http://localhost:3000/#t=<your user token>`.
 Tests and lint:
 
 ```bash
-npm test     # 32 tests: auth, pulse flow, auto-close, schedules, OTA, telemetry
+npm test     # auth, pulse flow, auto-close, schedules, OTA, telemetry
 npm run lint
 ```
 
@@ -136,7 +136,7 @@ npm run lint
 
 ### Firmware
 
-Hardware: any ESP32 dev board, a 5 V relay module, and the gate control board's push-button terminals.
+Hardware: an ESP32-WROOM-32 dev board ("ESP32 Dev Module" in Arduino), a 5 V single-channel relay module, and the gate control board's push-button terminals. Built and tested with **arduino-esp32 core 3.3.11**.
 
 | Relay module | ESP32 |
 |---|---|
@@ -149,7 +149,7 @@ Relay output **COM + NO** go to the control board's push-button input, in parall
 ```bash
 cd firmware/gate-controller
 cp config.example.h config.h      # Wi-Fi, server URL, device token, root CA
-arduino-cli core install esp32:esp32
+arduino-cli core install esp32:esp32@3.3.11
 arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build .
 arduino-cli upload  --fqbn esp32:esp32:esp32 -p COM3 .
 ```
