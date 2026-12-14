@@ -1,5 +1,7 @@
 # esp32-cloud-gate
 
+[![CI](https://github.com/Fiamoncini/esp32-cloud-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/Fiamoncini/esp32-cloud-gate/actions/workflows/ci.yml)
+
 Open my parents' sliding gate from anywhere: an ESP32 with a relay sits next to the gate's control board, a small Node.js server bridges it to the internet, and the family uses a PWA on their phones (or asks Siri).
 
 It has been running on a real gate since August 2026. This repository is the cleaned-up, public version of that project.
