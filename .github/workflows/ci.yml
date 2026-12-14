@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant: [default, reed-switch-and-local-page]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create config.h from the example
+        working-directory: firmware/gate-controller
+        run: |
+          cp config.example.h config.h
+          if [ "${{ matrix.variant }}" != "default" ]; then
+            sed -i 's/#define HAS_REED_SWITCH    0/#define HAS_REED_SWITCH    1/; s/#define LOCAL_API_ENABLED  0/#define LOCAL_API_ENABLED  1/' config.h
+          fi
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp32:esp32:esp32
+          platforms: |
+            - name: esp32:esp32
+              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          sketch-paths: firmware/gate-controller
+          cli-compile-flags: |
+            - --warnings
+            - all
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
