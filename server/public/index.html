@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1012">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/styles.css">
+<title>Portão</title>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <img class="login-icon" src="/icon.svg" alt="">
+    <h1>Portão</h1>
+    <span class="login-hint">Acesso restrito</span>
+    <form id="login-form" class="login-form">
+      <input type="password" id="login-token" placeholder="Sua senha" autocomplete="current-password" autocapitalize="off" aria-label="Senha" required>
+      <button type="submit" id="login-submit">Entrar</button>
+    </form>
+    <div id="login-error" class="login-error" role="alert"></div>
+  </div>
+
+  <main class="app">
+    <header class="top">
+      <div>
+        <h1>Portão</h1>
+        <p id="greeting"></p>
+      </div>
+      <div class="online" id="online"><i></i><span id="online-text">Conectando</span></div>
+    </header>
+
+    <div class="stage" aria-hidden="true">
+      <svg viewBox="0 0 360 200" class="gate-art" id="gate-art">
+        <rect class="ground" x="0" y="172" width="360" height="28"/>
+        <rect class="pillar" x="22" y="40" width="26" height="134" rx="5"/>
+        <rect class="pillar" x="312" y="40" width="26" height="134" rx="5"/>
+        <circle class="lamp" cx="35" cy="54" r="4"/>
+        <circle class="lamp" cx="325" cy="54" r="4"/>
+        <g class="leaf">
+          <rect x="48" y="62" width="264" height="8" rx="2"/>
+          <rect x="48" y="158" width="264" height="8" rx="2"/>
+          <g class="bars">
+            <rect x="62" y="70" width="5" height="88"/><rect x="88" y="70" width="5" height="88"/>
+            <rect x="114" y="70" width="5" height="88"/><rect x="140" y="70" width="5" height="88"/>
+            <rect x="166" y="70" width="5" height="88"/><rect x="192" y="70" width="5" height="88"/>
+            <rect x="218" y="70" width="5" height="88"/><rect x="244" y="70" width="5" height="88"/>
+            <rect x="270" y="70" width="5" height="88"/><rect x="296" y="70" width="5" height="88"/>
+          </g>
+        </g>
+        <g class="signal">
+          <path d="M162 24a26 26 0 0 1 36 0"/><path d="M171 33a13 13 0 0 1 18 0"/>
+          <circle cx="180" cy="41" r="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="status" id="status" aria-live="polite">&nbsp;</div>
+    <button class="trigger" id="trigger" disabled><span id="trigger-text">Acionar</span><i class="progress" id="progress"></i></button>
+
+    <div class="countdown" id="countdown" hidden>
+      <div><small id="countdown-label">Fecha sozinho em</small><b id="countdown-time">5:00</b></div>
+      <button id="countdown-cancel">Cancelar</button>
+    </div>
+
+    <nav class="shortcuts">
+      <button class="shortcut" id="open-auto-close" disabled>
+        <span class="circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2M9.5 2.8h5"/></svg></span>
+        <span>Abre e fecha</span>
+      </button>
+      <button class="shortcut" data-sheet="schedules">
+        <span class="circle"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+        <span>Agenda</span>
+      </button>
+      <button class="shortcut" data-sheet="alerts">
+        <span class="circle"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.3 2.3 0 0 0 4 0"/></svg></span>
+        <span>Avisos</span>
+      </button>
+      <button class="shortcut" data-sheet="history">
+        <span class="circle"><svg viewBox="0 0 24 24"><path d="M3.8 12a8.2 8.2 0 1 0 2.5-5.9"/><path d="M3.5 3.8v4h4M12 8v4.2l2.8 1.8"/></svg></span>
+        <span>Histórico</span>
+      </button>
+    </nav>
+
+    <section class="section">
+      <h2>Atividade</h2>
+      <div id="activity"><div class="empty">Nada ainda</div></div>
+    </section>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="sheet" id="sheet-alerts" role="dialog" aria-label="Seus avisos">
+    <div class="handle"></div>
+    <div class="sheet-top"><div><h3>Seus avisos</h3><p class="sub">Só pra você, neste celular.</p></div><button class="close" aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="group" id="push-master"></div>
+    <div class="group" id="push-prefs">
+      <small>Me avisar quando</small>
+      <div class="row"><div><b>Outra pessoa acionar</b><span>"Fulano acionou o portão"</span></div><button class="switch" role="switch" data-pref="others"></button></div>
+      <div class="row"><div><b>Eu acionar</b><span>Confirmação de que o portão recebeu</span></div><button class="switch" role="switch" data-pref="mine"></button></div>
+      <div class="row"><div><b>Portão ficar sem internet</b><span>E quando voltar</span></div><button class="switch" role="switch" data-pref="connection"></button></div>
+      <div class="row"><div><b>Agenda acionar</b><span>"A agenda das 22:00 acionou o portão"</span></div><button class="switch" role="switch" data-pref="schedule"></button></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-auto-close" role="dialog" aria-label="Abre e fecha">
+    <div class="handle"></div>
+    <div class="sheet-top"><div><h3>Abre e fecha</h3><p class="sub">Um pulso agora e outro depois do tempo escolhido.</p></div><button class="close" aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="group">
+      <small>Fechar depois de</small>
+      <div class="minutes" id="minutes">
+        <button data-min="2">2<small>min</small></button>
+        <button data-min="5">5<small>min</small></button>
+        <button data-min="10">10<small>min</small></button>
+        <button data-min="15">15<small>min</small></button>
+      </div>
+    </div>
+    <p class="note">Use com o portão fechado. Se alguém acionar no meio, o segundo pulso é cancelado.</p>
+    <button class="primary" id="auto-close-go">Escolha o tempo</button>
+  </div>
+
+  <div class="sheet" id="sheet-schedules" role="dialog" aria-label="Agenda">
+    <div class="handle"></div>
+    <div class="sheet-top"><div><h3>Agenda</h3><p class="sub">Vale pra todos da casa.</p></div><button class="close" aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="group" id="schedule-list"></div>
+    <p class="note">Cada horário dá um pulso. Se o portão estiver fechado, ele abre; se estiver aberto, fecha.</p>
+    <form class="schedule-form" id="schedule-form">
+      <input type="time" id="schedule-time" aria-label="Horário">
+      <div class="days" id="schedule-days"></div>
+      <div class="days-hint">Sem dia marcado = todos os dias</div>
+      <button class="primary" type="submit">Adicionar horário</button>
+      <div class="form-error" id="schedule-error"></div>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheet-history" role="dialog" aria-label="Histórico">
+    <div class="handle"></div>
+    <div class="sheet-top"><div><h3>Histórico</h3><p class="sub">Últimos acontecimentos da casa.</p></div><button class="close" aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="group" id="device-info" hidden></div>
+    <div class="group" id="history-list"></div>
+  </div>
+</body>
+</html>

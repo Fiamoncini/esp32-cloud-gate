@@ -1,0 +1,22 @@
+# Secrets
+.env
+*.env
+!.env.example
+firmware/**/config.h
+
+# Runtime data
+data.json
+data.json.tmp
+
+# Dependencies and builds
+node_modules/
+build/
+*.bin
+*.elf
+*.map
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
