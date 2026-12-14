@@ -136,7 +136,7 @@ npm run lint
 
 ### Firmware
 
-Hardware: an ESP32-WROOM-32 dev board ("ESP32 Dev Module" in Arduino), a 5 V single-channel relay module, and the gate control board's push-button terminals. Built and tested with **arduino-esp32 core 3.3.11**.
+Hardware: an ESP32 dev board ("ESP32 Dev Module" in Arduino), a 5 V single-channel relay module, and the gate control board's push-button terminals. Built and tested with **arduino-esp32 core 3.3.11**.
 
 | Relay module | ESP32 |
 |---|---|
